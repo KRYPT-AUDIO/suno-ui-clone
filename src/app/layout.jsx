@@ -1,10 +1,18 @@
 import localFont from 'next/font/local';
-import SidebarLayout from 'components/SidebarLayout';
+import AppProvider from 'components/AppProvider';
+import AppShell from 'components/AppShell';
 import './globals.css';
 
 export const metadata = {
   title: 'Onus',
   description: 'AI powered music creation',
+};
+
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#141416',
 };
 
 const satoshi = localFont({
@@ -14,9 +22,11 @@ const satoshi = localFont({
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${satoshi.className} h-full`}>
-      <body className="h-full overflow-hidden">
-        <SidebarLayout>{children}</SidebarLayout>
+    <html lang="en" className={satoshi.className}>
+      <body className="overflow-hidden">
+        <AppProvider>
+          <AppShell>{children}</AppShell>
+        </AppProvider>
       </body>
     </html>
   );

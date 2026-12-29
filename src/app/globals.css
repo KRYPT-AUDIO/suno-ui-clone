@@ -3,31 +3,87 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgba: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgba: 255, 255, 255, 0.9;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
-  }
+  color-scheme: dark;
 }
 
 body {
-  color: rgba(var(--foreground-rgba));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
+  color: rgba(255, 255, 255, 0.92);
+  background: #141416;
+  -webkit-tap-highlight-color: transparent;
 }
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
+  .pt-safe {
+    padding-top: max(0.5rem, env(safe-area-inset-top));
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer components {
+  .glass {
+    @apply border border-white/10 bg-neutral-800/75 shadow-xl backdrop-blur-xl;
+  }
+  .create-gradient {
+    background: linear-gradient(100deg, #e0187a, #f59e0b, #e0187a, #f97316);
+    background-size: 300% 100%;
+    animation: drift 6s linear infinite alternate;
+  }
+  .shimmer {
+    animation: shimmer 1s ease-in-out infinite alternate;
+  }
+  .sheet-in {
+    animation: rise 0.25s ease-out;
+  }
+  .seek {
+    appearance: none;
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      #fff var(--progress),
+      rgba(255, 255, 255, 0.18) var(--progress)
+    );
+  }
+  .seek::-webkit-slider-thumb {
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: #fff;
+  }
+}
+
+@keyframes drift {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    opacity: 0.35;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(3rem);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .create-gradient,
+  .shimmer,
+  .sheet-in {
+    animation: none;
   }
 }

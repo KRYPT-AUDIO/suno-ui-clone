@@ -23,6 +23,7 @@ module.exports = {
       1: '1px',
     },
     extend: {
+      colors: { ink: '#141416', surface: '#1d1d20', accent: '#e8338a' },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
         'gradient-conic': 'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',

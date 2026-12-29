@@ -1,36 +1,21 @@
 'use client';
 
-import { useState } from 'react';
-import CreateColumn from './_components/CreateColumn';
-import SongsColumn from './_components/SongsColumn';
-import SongPreview from './_components/SongPreview';
-import { SONGS } from 'utils/data';
+import CreateForm from './CreateForm';
+import SongRow from 'components/SongRow';
+import { useApp } from 'components/AppProvider';
 
 const Create = () => {
-  const songs = SONGS.sort(
-    (a, b) => new Date(a.created_at) - new Date(b.created_at),
-  );
-  const [selectedSong, setSelectedSong] = useState(null);
-
-  const onSelectSong = (song) => {
-    setSelectedSong(song);
-  };
-
+  const { songs } = useApp();
   return (
-    <div className="flex h-full flex-row">
-      <div className="min-w-[300px] border-r-[1px] border-neutral-800 xl:min-w-[360px]">
-        <CreateColumn />
+    <div className="flex h-full">
+      <div className="h-full w-full lg:w-[420px] lg:shrink-0 lg:border-r lg:border-white/5">
+        <CreateForm />
       </div>
-      <div className="h-full flex-1 border-r-[1px] border-neutral-800">
-        <SongsColumn
-          songs={songs}
-          selectedSong={selectedSong}
-          onSelectSong={onSelectSong}
-        />
-      </div>
-      <div className="h-full flex-[0_0_300px]">
-        <SongPreview song={selectedSong} />
-      </div>
+      <ul className="hidden h-full flex-1 overflow-y-auto py-4 pb-28 lg:block">
+        {songs.map((song) => (
+          <SongRow key={song.id} song={song} />
+        ))}
+      </ul>
     </div>
   );
 };
