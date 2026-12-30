@@ -26,7 +26,7 @@ import {
   getRandomPrompt,
 } from 'utils/random';
 
-const card = 'rounded-3xl border border-white/5 bg-surface';
+const card = 'panel';
 const chip =
   'flex shrink-0 items-center gap-1.5 rounded-full bg-white/5 px-4 py-2 text-sm';
 const field =
@@ -359,6 +359,25 @@ const CreateForm = () => {
             </label>
           </>
         )}
+        {['treblo', 'modal'].includes(app.model.id) && (
+          <div className="flex items-center gap-2 px-1 text-sm">
+            <span className="mr-auto text-muted">Length</span>
+            {[null, 60, 120, 180, 240].map((seconds) => (
+              <button
+                key={seconds}
+                type="button"
+                aria-pressed={draft.length === seconds}
+                onClick={() => set({ length: seconds })}
+                className={clsx(
+                  'rounded-full px-3 py-1.5',
+                  draft.length === seconds ? 'bg-white/20' : 'text-white/40',
+                )}
+              >
+                {seconds ? `${seconds / 60}m` : 'Auto'}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Bottom padding clears the floating tab bar and mini player. */}
@@ -383,8 +402,8 @@ const CreateForm = () => {
           disabled={!ready || starting}
           onClick={create}
           className={clsx(
-            'flex flex-1 items-center justify-center gap-2 rounded-full py-4 font-medium',
-            ready ? 'create-gradient' : 'bg-surface text-white/35',
+            'flex flex-1 items-center justify-center gap-2 rounded-[13px] py-4 font-medium',
+            ready ? 'create-gradient' : 'bg-secondary text-white/35',
           )}
         >
           <MusicalNoteIcon className="h-5 w-5" />

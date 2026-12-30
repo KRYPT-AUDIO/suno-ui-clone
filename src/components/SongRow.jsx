@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import {
   EllipsisHorizontalIcon,
   HandThumbUpIcon,
@@ -8,6 +9,15 @@ import clsx from 'clsx';
 import Artwork from 'components/Artwork';
 import { useApp } from 'components/AppProvider';
 import { formatTime } from 'utils/media';
+
+const Elapsed = ({ since, label }) => {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return `${label} ${formatTime(Math.max(0, (now - new Date(since)) / 1000))}`;
+};
 
 const SongRow = ({ song }) => {
   const { current, play, openSheet, setExpanded } = useApp();
@@ -23,7 +33,7 @@ const SongRow = ({ song }) => {
     <li className="flex items-center gap-1 rounded-2xl px-4 py-1.5 active:bg-white/5 lg:hover:bg-white/5">
       <button
         type="button"
-        disabled={song.pending}
+        disabled={song.pending && !song.streamUrl}
         onClick={select}
         className="flex min-w-0 flex-1 items-center gap-3 text-left"
       >
@@ -49,7 +59,14 @@ const SongRow = ({ song }) => {
             </span>
           </span>
           <span className="block truncate text-[13px] text-white/45">
-            {song.pending ? 'Generating…' : song.metadata?.tags}
+            {song.pending ? (
+              <Elapsed
+                since={song.created_at}
+                label={song.streamUrl ? '▶ Listen now ·' : 'Generating…'}
+              />
+            ) : (
+              song.metadata?.tags
+            )}
           </span>
         </span>
       </button>

@@ -1,6 +1,7 @@
 // Server only: keys must never reach the browser.
 // Each provider has isConfigured(), submit(request) -> job, and check(job),
-// which resolves to null while pending or to { bytes, contentType, lyrics }.
+// which resolves to null while pending, to { streamUrl } if it can be heard
+// already, or to { bytes, contentType, lyrics } when finished.
 // An error with a 4xx status (other than 429) means the song will never arrive.
 
 const env = (name, fallback) => process.env[name] || fallback;
@@ -64,6 +65,13 @@ const trebloAuth = () => `Bearer ${process.env.TREBLO_API_KEY}`;
 
 const treblo = {
   isConfigured: () => !!process.env.TREBLO_API_KEY,
+  balance: async () => {
+    const { body } = await request(
+      `${trebloUrl()}/credits/balance`,
+      json(trebloAuth()),
+    );
+    return body.num_credits + body.num_credits_payg;
+  },
   submit: async ({ input }) => {
     const { body } = await request(
       `${trebloUrl()}/generations/v3`,
@@ -76,6 +84,10 @@ const treblo = {
       `${trebloUrl()}/generations/status/${taskId}`,
       json(trebloAuth()),
     );
+    if (status === 'GENERATING_STREAMING_READY') {
+      const base = env('TREBLO_STREAM_URL', 'https://api-stream.treblo.com');
+      return { streamUrl: `${base}/stream/${taskId}` };
+    }
     if (status !== 'SUCCESS' && status !== 'FAILURE') return null;
     const { body: song } = await request(
       `${trebloUrl()}/generations/${taskId}`,

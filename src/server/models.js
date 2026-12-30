@@ -22,6 +22,11 @@ export const MODELS = {
           ...(lyrics && { lyrics }),
           ...(d.instrumental && { instrumental: true }),
           output_format: 'mp3',
+          // Lets the song be heard while it is made. MP3 plays on iPhone.
+          enable_streaming: true,
+          stream_format: 'mp3',
+          // Treblo takes a shortest and longest length, in steps of 30s.
+          ...(d.length && { length_range: [d.length - 30, d.length + 30] }),
         },
       };
     },
@@ -37,7 +42,7 @@ export const MODELS = {
             !d.instrumental && d.gender && `${d.gender} vocals`,
           ]).slice(0, 2000),
         lyrics: d.instrumental || !d.lyrics ? '[Instrumental]' : d.lyrics,
-        duration: 120,
+        duration: d.length || 120,
       },
     }),
   },

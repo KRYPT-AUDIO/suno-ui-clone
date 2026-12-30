@@ -7,9 +7,10 @@ module.exports = {
   ],
   theme: {
     fontFamily: {
-      heading:
-        'Satoshi,system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen,Ubuntu,Cantarell,Open Sans,Helvetica Neue,sans-serif',
-      body: 'Satoshi,system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen,Ubuntu,Cantarell,Open Sans,Helvetica Neue,sans-serif',
+      heading: '-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif',
+      body: '-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif',
+      sans: '-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif',
+      mono: 'ui-monospace,SFMono-Regular,Menlo,monospace',
     },
     letterSpacing: {
       tighter: '-0.05em',
@@ -23,7 +24,19 @@ module.exports = {
       1: '1px',
     },
     extend: {
-      colors: { ink: '#141416', surface: '#1d1d20', accent: '#e8338a' },
+      // The values live in src/app/globals.css.
+      colors: Object.fromEntries(
+        Object.entries({
+          ink: 'bg',
+          surface: 'panel',
+          line: 'line',
+          secondary: 'secondary',
+          muted: 'muted',
+          accent: 'violet',
+          cyan: 'cyan',
+          atmosphere: 'atmosphere',
+        }).map(([name, value]) => [name, `rgb(var(--${value}) / <alpha-value>)`]),
+      ),
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
         'gradient-conic': 'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',

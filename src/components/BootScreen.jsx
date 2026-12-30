@@ -45,10 +45,10 @@ const BootScreen = () => {
   return (
     <div
       role="status"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink"
+      className="fixed inset-0 z-50 flex items-center justify-center atmosphere"
     >
       <div className="w-72">
-        <div className="mb-6 text-4xl font-black tracking-wide">ONUS</div>
+        <div className="brand mb-6">ONUS</div>
         {['Checking your device…', ...lines].map((line) => (
           <p key={line} className="my-2 text-sm text-white/65">
             {line}

@@ -21,25 +21,25 @@ const SPINS = [
   {
     name: 'Winter Jazz',
     tags: ['smooth jazz', 'cozy'],
-    hues: [340, 0],
+    hues: [258, 190],
     icon: SparklesIcon,
   },
   {
     name: 'Bright Pop',
     tags: ['pop', 'euphoric'],
-    hues: [255, 290],
+    hues: [190, 255],
     icon: SunIcon,
   },
   {
     name: 'Late Lo-fi',
     tags: ['lo-fi', 'chill'],
-    hues: [200, 30],
+    hues: [243, 265],
     icon: MoonIcon,
   },
   {
     name: 'Rave Fuel',
     tags: ['rawstyle', 'high energy'],
-    hues: [140, 70],
+    hues: [270, 188],
     icon: BoltIcon,
   },
 ];
@@ -48,15 +48,15 @@ const PROMPTS = [
   {
     label: 'Daily challenge',
     text: 'Make a song for your cozy-season person',
-    colors: 'from-rose-900 via-rose-950 to-neutral-900 ring-2 ring-accent',
+    colors: 'from-atmosphere via-surface to-ink ring-2 ring-accent',
   },
   {
     text: 'Turn group chat drama into a song',
-    colors: 'from-orange-600 via-yellow-600 to-neutral-900',
+    colors: 'from-violet-700 via-indigo-900 to-ink',
   },
   {
     text: 'Make a song from a vibe',
-    colors: 'from-teal-800 via-blue-950 to-neutral-900',
+    colors: 'from-cyan/30 via-indigo-950 to-ink',
   },
 ];
 
@@ -104,7 +104,7 @@ const Home = () => {
     >
       <div className="mx-auto max-w-3xl">
         <header className="flex h-14 items-center justify-between px-4">
-          <h1 className="text-3xl font-black tracking-wide">ONUS</h1>
+          <h1 className="brand">ONUS</h1>
           <Link
             href="/library"
             aria-label="Search your songs"
@@ -114,7 +114,7 @@ const Home = () => {
           </Link>
         </header>
 
-        <div className="mx-4 mt-2 flex items-center gap-3 rounded-2xl bg-[radial-gradient(circle_at_60%_40%,#4c3f8f,#3b3a5e_45%,#5a3350)] p-4">
+        <div className="mx-4 mt-2 flex items-center gap-3 rounded-2xl bg-[radial-gradient(ellipse_at_50%_-10%,#302052,#151522_75%)] border border-line p-4">
           <div className="min-w-0 flex-1">
             <p>Spin: hear it as you steer it.</p>
             <p className="mt-1 text-xs text-white/55">
@@ -159,7 +159,7 @@ const Home = () => {
 
         <Heading title="Make a song every day">
           <span className="flex items-center gap-1 rounded-full bg-white/5 px-3 py-1.5 text-sm">
-            <FireIcon className="h-4 w-4 text-orange-500" />1
+            <FireIcon className="h-4 w-4 text-cyan" />1
           </span>
         </Heading>
         <div className="no-scrollbar flex gap-3 overflow-x-auto px-4 py-0.5">
@@ -201,6 +201,11 @@ const Home = () => {
             <SongRow key={song.id} song={song} />
           ))}
         </ul>
+        {!songs.length && (
+          <p className="px-4 pb-4 text-sm text-white/45">
+            Your songs will show up here.
+          </p>
+        )}
       </div>
     </div>
   );

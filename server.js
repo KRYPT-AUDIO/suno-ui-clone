@@ -89,12 +89,12 @@ const page = (res, status, title, lines, extra = '') => {
   });
   res.end(`<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Onus</title><style>
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#141416;color:#fff;font:15px -apple-system,sans-serif}
-main{width:min(340px,86vw)}h1{font-size:34px;letter-spacing:2px;margin:0 0 24px}
-p{margin:10px 0;color:#bbb;opacity:0;animation:in .3s forwards;overflow-wrap:anywhere}
+<title>ONUS</title><style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% -10%,#302052 0,transparent 55%),#090910;color:#f4f2ff;font:15px/1.55 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif}
+main{width:min(340px,86vw)}h1{font-size:12px;font-weight:800;letter-spacing:.22em;color:#a78bfa;margin:0 0 24px}
+p{margin:10px 0;color:#aaa8bf;opacity:0;animation:in .3s forwards;overflow-wrap:anywhere}
 h2{font-size:18px;margin:24px 0 8px;opacity:0;animation:in .3s forwards}
-button{width:100%;margin-top:16px;padding:14px;border:0;border-radius:99px;background:#e8338a;color:#fff;font-size:16px}
+button{width:100%;margin-top:16px;padding:14px;border:0;border-radius:13px;background:linear-gradient(110deg,#8b5cf6,#4f46e5);color:#fff;font-size:15px;font-weight:750}
 @keyframes in{to{opacity:1}}</style></head><body><main><h1>ONUS</h1>
 ${lines.map((l, i) => `<p style="animation-delay:${i * 0.4}s">${escape(l)}</p>`).join('')}
 <h2 style="animation-delay:${lines.length * 0.4}s">${escape(title)}</h2>${extra}
@@ -192,5 +192,5 @@ app.prepare().then(() => {
       if (!res.headersSent) res.writeHead(500);
       res.end();
     }
-  }).listen(PORT, HOST, () => console.log(`Onus on ${HOST}:${PORT}`));
+  }).listen(PORT, HOST, () => console.log(`ONUS on ${HOST}:${PORT}`));
 });

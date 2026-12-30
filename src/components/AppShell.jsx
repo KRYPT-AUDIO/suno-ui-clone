@@ -6,18 +6,19 @@ import {
   HomeIcon,
   MusicalNoteIcon,
   Square3Stack3DIcon,
+  UserCircleIcon,
 } from '@heroicons/react/24/solid';
 import clsx from 'clsx';
 import Player, { MiniPlayer } from 'components/Player';
 import SongSheet from 'components/SongSheet';
 import Toast from 'components/Toast';
 import { useApp } from 'components/AppProvider';
-import { USER } from 'utils/data';
 
 const TABS = [
   { name: 'Home', href: '/', icon: HomeIcon },
   { name: 'Create', href: '/create', icon: MusicalNoteIcon },
   { name: 'Library', href: '/library', icon: Square3Stack3DIcon },
+  { name: 'Profile', href: '/profile', icon: UserCircleIcon },
 ];
 
 const AppShell = ({ children }) => {
@@ -27,7 +28,7 @@ const AppShell = ({ children }) => {
   return (
     <div className="flex h-[100dvh] flex-col lg:flex-row">
       <nav className="hidden w-44 shrink-0 flex-col border-r border-white/5 px-3 py-5 lg:flex">
-        <div className="mb-6 px-3 text-2xl font-black">Onus</div>
+        <div className="brand mb-6 px-3">ONUS</div>
         {TABS.map(({ name, href, icon: Icon }) => (
           <Link
             key={name}
@@ -42,9 +43,6 @@ const AppShell = ({ children }) => {
             {name}
           </Link>
         ))}
-        <div className="mt-auto px-3 text-sm text-white/45">
-          {USER.credits} Credits
-        </div>
       </nav>
 
       <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
@@ -59,7 +57,7 @@ const AppShell = ({ children }) => {
                 aria-label={name}
                 aria-current={pathname === href ? 'page' : undefined}
                 className={clsx(
-                  'flex h-12 w-20 items-center justify-center rounded-full',
+                  'flex h-12 w-[4.5rem] items-center justify-center rounded-full',
                   pathname === href ? 'bg-white/10' : 'text-white/55',
                 )}
               >

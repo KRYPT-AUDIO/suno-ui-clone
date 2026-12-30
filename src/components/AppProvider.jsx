@@ -23,6 +23,7 @@ const EMPTY_DRAFT = {
   title: '',
   instrumental: false,
   gender: null,
+  length: null,
   weirdness: 50,
   influence: 50,
   variety: 0,
@@ -31,7 +32,7 @@ const EMPTY_DRAFT = {
 const isSaved = (id) => id.startsWith('gen-');
 
 // A server song's length is unknown until the browser loads its audio.
-const fromServer = (song) => ({ ...song, duration: 0 });
+const fromServer = (song) => ({ ...song, display_name: 'You', duration: 0 });
 
 const prepare = (song) => ({
   ...song,
@@ -41,11 +42,7 @@ const prepare = (song) => ({
 });
 
 const AppProvider = ({ children }) => {
-  const [songs, setSongs] = useState(() =>
-    [...SONGS]
-      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-      .map(prepare),
-  );
+  const [songs, setSongs] = useState([]);
   const [draft, setDraft] = useState(EMPTY_DRAFT);
   const [model, setModel] = useState(MODELS[0]);
   const [currentId, setCurrentId] = useState(null);
@@ -58,6 +55,8 @@ const AppProvider = ({ children }) => {
   const [toast, setToast] = useState(null);
   const audio = useRef(null);
   const url = useRef(null);
+  const source = useRef(null);
+  const announced = useRef(new Set());
   const counter = useRef(0);
   const timers = useRef([]);
   const live = useRef(false);
@@ -77,9 +76,16 @@ const AppProvider = ({ children }) => {
         setAvailable(usable);
         if (usable.length) setModel(usable[0]);
         const saved = data.songs.filter((s) => !s.error).map(fromServer);
+        // The sample songs are only for the demo, when nothing is set up.
+        const samples = live.current
+          ? []
+          : [...SONGS]
+              .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+              .map(prepare);
         setSongs((list) => [
-          ...saved,
           ...list.filter((s) => !saved.some((x) => x.id === s.id)),
+          ...saved,
+          ...samples,
         ]);
       })
       .catch(() => notify("Couldn't load your saved songs"));
@@ -100,12 +106,21 @@ const AppProvider = ({ children }) => {
         if (stopped) return;
         if (!res?.ok) continue;
         const song = await res.json();
-        if (song.pending) continue;
+        if (song.pending) {
+          if (song.streamUrl && !announced.current.has(id)) {
+            announced.current.add(id);
+            updateLocal(id, { streamUrl: song.streamUrl });
+            notify('Tap to listen while it finishes', id);
+          }
+          continue;
+        }
         if (song.error) {
           notify(`Generation failed: ${song.error}`);
           remove(id);
         } else {
-          updateLocal(id, fromServer(song));
+          // Keep a length already read from the stream.
+          const { duration, ...finished } = fromServer(song);
+          updateLocal(id, finished);
           notify('Song ready, tap to play!', id);
         }
       }
@@ -155,13 +170,19 @@ const AppProvider = ({ children }) => {
   // Must run inside a tap handler, or iOS Safari refuses to start audio.
   const play = (id) => {
     const el = audio.current;
-    if (id !== currentId) {
+    const song = songs.find((s) => s.id === id);
+    const saved = song?.audioUrl || song?.streamUrl;
+    // A finished song swaps its temporary stream for the saved file.
+    const stale = id === currentId && el.paused && saved !== source.current;
+    if (id !== currentId || (saved && stale)) {
+      const resume = id === currentId && !el.ended ? el.currentTime : 0;
       if (url.current) URL.revokeObjectURL(url.current);
-      const saved = songs.find((s) => s.id === id)?.audioUrl;
       url.current = saved ? null : URL.createObjectURL(makeWav(id));
+      source.current = saved;
       el.src = saved || url.current;
+      if (resume) el.currentTime = resume;
       setCurrentId(id);
-      setTime(0);
+      setTime(resume);
     }
     el.play().catch(() => setPlaying(false));
   };
@@ -175,6 +196,7 @@ const AppProvider = ({ children }) => {
     }
     if (direction < 0 && audio.current.currentTime > 3) return seek(0);
     const ready = songs.filter((s) => !s.pending);
+    if (!ready.length) return;
     const at = ready.findIndex((s) => s.id === currentId);
     play(ready[(at + direction + ready.length) % ready.length].id);
   };
@@ -293,7 +315,7 @@ const AppProvider = ({ children }) => {
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onTimeUpdate={(e) => setTime(e.target.currentTime)}
-        onLoadedMetadata={(e) => {
+        onDurationChange={(e) => {
           const { duration } = e.target;
           if (Number.isFinite(duration)) updateLocal(currentId, { duration });
         }}

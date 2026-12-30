@@ -2,13 +2,29 @@
 @tailwind components;
 @tailwind utilities;
 
+/* KRYPT brand values, all in one place. Colours are "R G B" so Tailwind can
+   set their opacity. */
 :root {
   color-scheme: dark;
+  --bg: 9 9 16; /* #090910 */
+  --atmosphere: 48 32 82; /* #302052 */
+  --panel: 21 21 34; /* #151522 */
+  --line: 48 48 71; /* #303047 */
+  --secondary: 41 40 59; /* #29283b */
+  --text: 244 242 255; /* #f4f2ff */
+  --muted: 170 168 191; /* #aaa8bf */
+  --violet: 167 139 250; /* #a78bfa */
+  --cyan: 103 232 249; /* #67e8f9 */
+  --primary: linear-gradient(110deg, #8b5cf6, #4f46e5);
+  --radius-panel: 20px;
+  --radius-button: 13px;
+  --shadow-panel: 0 18px 60px #0005;
 }
 
 body {
-  color: rgba(255, 255, 255, 0.92);
-  background: #141416;
+  color: rgb(var(--text));
+  font-size: 15px;
+  line-height: 1.55;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -28,13 +44,36 @@ body {
 }
 
 @layer components {
+  body,
+  .atmosphere {
+    background:
+      radial-gradient(
+        ellipse at 50% -10%,
+        rgb(var(--atmosphere)) 0,
+        transparent 55%
+      ),
+      rgb(var(--bg));
+  }
+  .panel {
+    background: rgb(var(--panel) / 0.92);
+    border: 1px solid rgb(var(--line));
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-panel);
+  }
+  .brand {
+    color: rgb(var(--violet));
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
   .glass {
-    @apply border border-white/10 bg-neutral-800/75 shadow-xl backdrop-blur-xl;
+    @apply border border-line/70 bg-surface/70 shadow-xl backdrop-blur-xl;
   }
   .create-gradient {
-    background: linear-gradient(100deg, #e0187a, #f59e0b, #e0187a, #f97316);
-    background-size: 300% 100%;
-    animation: drift 6s linear infinite alternate;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 750;
   }
   .shimmer {
     animation: shimmer 1s ease-in-out infinite alternate;
@@ -61,12 +100,6 @@ body {
   }
 }
 
-@keyframes drift {
-  to {
-    background-position: 100% 0;
-  }
-}
-
 @keyframes shimmer {
   to {
     opacity: 0.35;
@@ -81,7 +114,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .create-gradient,
   .shimmer,
   .sheet-in {
     animation: none;

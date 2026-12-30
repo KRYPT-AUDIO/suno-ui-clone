@@ -10,7 +10,7 @@ const Sheet = ({ open, onClose, title, full, children }) => (
     <div className="fixed inset-0 flex items-end justify-center lg:items-center">
       <DialogPanel
         className={clsx(
-          'sheet-in pb-safe flex w-full flex-col rounded-t-[2rem] border border-white/5 bg-surface lg:max-w-md lg:rounded-[2rem]',
+          'sheet-in pb-safe flex w-full flex-col rounded-t-[2rem] border border-line bg-surface lg:max-w-md lg:rounded-[2rem]',
           full ? 'h-[94dvh] lg:h-[80dvh] lg:max-w-2xl' : 'max-h-[90dvh]',
         )}
       >

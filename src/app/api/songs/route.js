@@ -2,6 +2,7 @@ import { randomUUID } from 'crypto';
 import { MODELS } from 'server/models';
 import { PROVIDERS } from 'server/providers';
 import { publicSong, read, update } from 'server/store';
+import { titleFrom } from 'server/titles';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,6 +44,7 @@ export async function POST(request) {
     title: text(body.title, 100),
     gender: ['Male', 'Female'].includes(body.gender) ? body.gender : null,
     instrumental: !!body.instrumental,
+    length: [60, 120, 180, 240].includes(body.length) ? body.length : null,
   };
   if (!d.prompt && !d.lyrics && !d.styles)
     return fail('Describe the song first', 400);
@@ -68,7 +70,9 @@ export async function POST(request) {
 
   const song = {
     id: `gen-${randomUUID()}`,
-    title: d.title || d.prompt.slice(0, 40) || 'Untitled',
+    title: d.title || titleFrom(d.lyrics, d.prompt, d.styles),
+    // Lets the lyrics the model writes replace this name later.
+    autoTitle: !d.title && !d.lyrics,
     major_model_version: model.name,
     created_at: new Date().toISOString(),
     metadata: {

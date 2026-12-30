@@ -13,17 +13,15 @@ export default function Icon() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'linear-gradient(135deg, #e0187a, #f59e0b)',
+          background: 'linear-gradient(110deg, #8b5cf6, #4f46e5)',
+          color: 'white',
+          fontSize: 38,
+          fontWeight: 800,
+          letterSpacing: 6,
+          paddingLeft: 6,
         }}
       >
-        <div
-          style={{
-            width: 96,
-            height: 96,
-            borderRadius: 96,
-            border: '22px solid white',
-          }}
-        />
+        ONUS
       </div>
     ),
     size,

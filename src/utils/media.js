@@ -11,8 +11,9 @@ export const formatTime = (seconds) => {
 };
 
 export const artFor = (id) => {
-  const h = seedFrom(id) % 360;
-  const h2 = (h + 70 + (seedFrom(id) % 90)) % 360;
+  // Kept within the brand's violet and cyan.
+  const h = 245 + (seedFrom(id) % 30);
+  const h2 = 186 + ((seedFrom(id) >>> 5) % 20);
   return {
     backgroundImage: [
       `radial-gradient(circle at 25% 20%, hsl(${h} 85% 68%), transparent 55%)`,

@@ -62,6 +62,7 @@ const SongSheet = () => {
   };
 
   const download = () => {
+    if (song.pending) return notify('Still generating, try again shortly');
     const link = document.createElement('a');
     link.href = song.audioUrl || URL.createObjectURL(makeWav(song.id));
     const mp3 = song.contentType?.includes('mpeg');

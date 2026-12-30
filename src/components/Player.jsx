@@ -3,12 +3,14 @@
 import { useState } from 'react';
 import { Dialog, DialogPanel } from '@headlessui/react';
 import {
+  ArrowsPointingOutIcon,
   ArrowPathIcon,
   ArrowPathRoundedSquareIcon,
   ArrowUpIcon,
   ChevronDownIcon,
   DocumentDuplicateIcon,
   EllipsisHorizontalIcon,
+  XMarkIcon,
   HandThumbDownIcon,
   HandThumbUpIcon,
 } from '@heroicons/react/24/outline';
@@ -74,7 +76,7 @@ export const MiniPlayer = () => {
 };
 
 const Card = ({ title, action, children }) => (
-  <section className="rounded-2xl border border-white/5 bg-white/5 p-4">
+  <section className="panel p-5">
     <div className="mb-2 flex items-center justify-between">
       <h2 className="text-sm font-bold">{title}</h2>
       {action}
@@ -89,6 +91,7 @@ const Player = () => {
   const app = useApp();
   const { current: song, playing, time } = app;
   const [vibe, setVibe] = useState('');
+  const [reading, setReading] = useState(false);
   if (!song) return null;
 
   const copy = (text) =>
@@ -128,10 +131,12 @@ const Player = () => {
   return (
     <Dialog
       open={app.expanded}
-      onClose={() => app.setExpanded(false)}
+      onClose={() =>
+        reading ? setReading(false) : app.setExpanded(false)
+      }
       className="relative z-40"
     >
-      <DialogPanel className="sheet-in fixed inset-0 flex flex-col bg-ink">
+      <DialogPanel className="sheet-in fixed inset-0 flex flex-col atmosphere">
         <div
           className="pointer-events-none absolute inset-0 opacity-25 blur-3xl"
           style={artFor(song.id)}
@@ -271,7 +276,18 @@ const Player = () => {
               </Card>
               <Card
                 title="Lyrics"
-                action={copyButton(song.metadata?.prompt ?? '')}
+                action={
+                  <div className="flex gap-4">
+                    <button
+                      type="button"
+                      aria-label="Full screen lyrics"
+                      onClick={() => setReading(true)}
+                    >
+                      <ArrowsPointingOutIcon className="h-4 w-4 text-white/50" />
+                    </button>
+                    {copyButton(song.metadata?.prompt ?? '')}
+                  </div>
+                }
               >
                 {song.metadata?.prompt || 'Instrumental'}
               </Card>
@@ -279,7 +295,7 @@ const Player = () => {
           </div>
         </div>
         <form onSubmit={submitVibe} className="pb-safe relative px-4">
-          <div className="glass mx-auto mb-3 flex max-w-md items-center rounded-full p-1.5 pl-3">
+          <div className="glass mx-auto mb-14 flex max-w-md items-center rounded-full p-1.5 pl-3">
             <input
               value={vibe}
               onChange={(e) => setVibe(e.target.value)}
@@ -296,6 +312,24 @@ const Player = () => {
             </button>
           </div>
         </form>
+        {reading && (
+          <div className="pt-safe absolute inset-0 z-10 flex flex-col atmosphere">
+            <div className="flex items-center justify-between gap-3 px-5 py-3">
+              <h2 className="truncate font-bold">{song.title}</h2>
+              <button
+                type="button"
+                aria-label="Close lyrics"
+                onClick={() => setReading(false)}
+                className="rounded-full bg-white/10 p-2"
+              >
+                <XMarkIcon className="h-5 w-5" />
+              </button>
+            </div>
+            <p className="pb-safe min-h-0 flex-1 overflow-y-auto whitespace-pre-line px-5 pb-16 text-2xl font-bold leading-10">
+              {song.metadata?.prompt || 'Instrumental'}
+            </p>
+          </div>
+        )}
         <SongSheet />
         <Toast />
       </DialogPanel>

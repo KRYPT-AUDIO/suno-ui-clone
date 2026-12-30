@@ -1,5 +1,6 @@
 import { PROVIDERS } from 'server/providers';
 import { publicSong, read, removeAudio, saveAudio, update } from 'server/store';
+import { titleFrom } from 'server/titles';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,12 +19,16 @@ const finish = async (song) => {
   try {
     const file = await PROVIDERS[song.job.provider].check(song.job);
     if (!file) return song;
+    if (file.streamUrl) return patch(song.id, { streamUrl: file.streamUrl });
     await saveAudio(song.id, file.bytes);
     return patch(song.id, {
       pending: false,
       job: undefined,
+      streamUrl: undefined,
       contentType: file.contentType,
       audioUrl: `/api/audio/${song.id}`,
+      ...(song.autoTitle &&
+        file.lyrics && { title: titleFrom(file.lyrics), autoTitle: false }),
       metadata: {
         ...song.metadata,
         prompt: file.lyrics || song.metadata.prompt,
@@ -60,7 +65,10 @@ export async function PATCH(request, { params }) {
   const body = await request.json().catch(() => ({}));
   const changes = {};
   if (typeof body.title === 'string' && body.title.trim())
-    changes.title = body.title.trim().slice(0, 100);
+    Object.assign(changes, {
+      title: body.title.trim().slice(0, 100),
+      autoTitle: false,
+    });
   if (typeof body.liked === 'boolean') changes.liked = body.liked;
   if (typeof body.disliked === 'boolean') changes.disliked = body.disliked;
   const song = await patch(params.id, changes);
