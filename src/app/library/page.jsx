@@ -22,7 +22,7 @@ const Library = () => {
   const shown = songs.filter(
     (song) =>
       (filter !== 'Liked' || song.liked) &&
-      (filter !== 'New' || song.id.startsWith('new-')) &&
+      (filter !== 'New' || /^(new|gen)-/.test(song.id)) &&
       `${song.title} ${song.metadata?.tags}`
         .toLowerCase()
         .includes(query.toLowerCase()),

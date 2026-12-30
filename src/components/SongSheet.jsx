@@ -63,10 +63,11 @@ const SongSheet = () => {
 
   const download = () => {
     const link = document.createElement('a');
-    link.href = URL.createObjectURL(makeWav(song.id));
-    link.download = `${song.title}.wav`;
+    link.href = song.audioUrl || URL.createObjectURL(makeWav(song.id));
+    const mp3 = song.contentType?.includes('mpeg');
+    link.download = `${song.title}.${mp3 ? 'mp3' : 'wav'}`;
     link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    if (!song.audioUrl) setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };
 
   const reuse = () => {

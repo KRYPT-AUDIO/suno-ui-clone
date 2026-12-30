@@ -6,19 +6,13 @@ export const USER = {
   credits: 550,
 };
 
+// Ids match src/server/models.js. Prices are each provider's list prices.
 export const MODELS = [
-  {
-    external_key: 'chirp-v3-0',
-    id: '3.0.0',
-    major_version: 3,
-    name: 'v3',
-  },
-  {
-    external_key: 'chirp-v2-0',
-    id: '2.0.0',
-    major_version: 2,
-    name: 'v2',
-  },
+  { id: 'treblo', name: 'Treblo v3', price: '30 free, then 5¢' },
+  { id: 'modal', name: 'ACE-Step 1.5', price: 'Modal credit' },
+  { id: 'lyria', name: 'Lyria 3.5', price: '10¢' },
+  { id: 'acestep', name: 'ACE-Step (fal)', price: '~2¢' },
+  { id: 'mureka', name: 'Mureka V9', price: '5¢, 30¢ without lyrics' },
 ];
 
 export const SONGS = [

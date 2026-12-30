@@ -65,7 +65,9 @@ export const MiniPlayer = () => {
       </button>
       <span
         className="absolute bottom-0 left-6 h-0.5 bg-accent"
-        style={{ width: `calc(${time / current.duration} * (100% - 3rem))` }}
+        style={{
+          width: `calc(${time / (current.duration || 1)} * (100% - 3rem))`,
+        }}
       />
     </div>
   );
@@ -100,15 +102,15 @@ const Player = () => {
     </button>
   );
 
-  const createAgain = (styles) => {
-    app.generate({
+  const createAgain = async (styles) => {
+    const started = await app.generate({
       mode: 'advanced',
       title: song.title,
       styles,
       lyrics: song.metadata?.prompt ?? '',
       instrumental: false,
     });
-    app.notify('Generating two new versions…');
+    if (started) app.notify('Generating a new version…');
   };
 
   const submitVibe = (e) => {
@@ -202,7 +204,9 @@ const Player = () => {
                 value={time}
                 onChange={(e) => app.seek(Number(e.target.value))}
                 className="seek mt-5 w-full"
-                style={{ '--progress': `${(time / song.duration) * 100}%` }}
+                style={{
+                  '--progress': `${(time / (song.duration || 1)) * 100}%`,
+                }}
               />
               <div className="font-mono flex justify-between text-xs text-white/45">
                 <span>{formatTime(time)}</span>

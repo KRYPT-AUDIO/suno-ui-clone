@@ -31,7 +31,7 @@ const SongRow = ({ song }) => {
           id={song.id}
           className={clsx('h-16 w-16 rounded-xl', song.pending && 'shimmer')}
         >
-          {!song.pending && (
+          {!song.pending && song.duration > 0 && (
             <span className="font-mono absolute bottom-1 right-1 rounded-md bg-black/60 px-1 text-[10px]">
               {formatTime(song.duration)}
             </span>

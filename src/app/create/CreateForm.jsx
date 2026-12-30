@@ -20,7 +20,6 @@ import clsx from 'clsx';
 import Sheet from 'components/Sheet';
 import { useApp } from 'components/AppProvider';
 import TickSlider from './TickSlider';
-import { MODELS } from 'utils/data';
 import {
   getRandomDescriptiveGenre,
   getRandomLyrics,
@@ -106,8 +105,12 @@ const CreateForm = () => {
     : !!(draft.styles || draft.lyrics);
   const dirty = ready || !!draft.title;
 
-  const create = () => {
-    app.generate();
+  const [starting, setStarting] = useState(false);
+  const create = async () => {
+    setStarting(true);
+    const started = await app.generate();
+    setStarting(false);
+    if (!started) return;
     app.resetDraft();
     if (window.matchMedia('(max-width: 1023px)').matches)
       router.push('/library');
@@ -200,8 +203,11 @@ const CreateForm = () => {
             className="rounded-full bg-white/10 px-3 py-2 text-sm"
             label={app.model.name}
             value={app.model.id}
-            onSelect={(id) => app.setModel(MODELS.find((m) => m.id === id))}
-            options={MODELS.map((m) => ({ label: m.name, value: m.id }))}
+            onSelect={(id) => app.setModel(app.models.find((m) => m.id === id))}
+            options={app.models.map((m) => ({
+              label: `${m.name} · ${m.price}`,
+              value: m.id,
+            }))}
           />
         </div>
       </header>
@@ -374,7 +380,7 @@ const CreateForm = () => {
         )}
         <button
           type="button"
-          disabled={!ready}
+          disabled={!ready || starting}
           onClick={create}
           className={clsx(
             'flex flex-1 items-center justify-center gap-2 rounded-full py-4 font-medium',

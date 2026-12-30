@@ -28,6 +28,11 @@ const EMPTY_DRAFT = {
   variety: 0,
 };
 
+const isSaved = (id) => id.startsWith('gen-');
+
+// A server song's length is unknown until the browser loads its audio.
+const fromServer = (song) => ({ ...song, duration: 0 });
+
 const prepare = (song) => ({
   ...song,
   duration: durationFor(song.id),
@@ -55,6 +60,65 @@ const AppProvider = ({ children }) => {
   const url = useRef(null);
   const counter = useRef(0);
   const timers = useRef([]);
+  const live = useRef(false);
+  const [available, setAvailable] = useState([]);
+
+  const notify = useCallback((message, songId) => {
+    setToast({ message, songId });
+  }, []);
+
+  // Songs saved on the server, and whether real generation is switched on.
+  useEffect(() => {
+    fetch('/api/songs')
+      .then((res) => res.json())
+      .then((data) => {
+        live.current = data.models.length > 0;
+        const usable = MODELS.filter((m) => data.models.includes(m.id));
+        setAvailable(usable);
+        if (usable.length) setModel(usable[0]);
+        const saved = data.songs.filter((s) => !s.error).map(fromServer);
+        setSongs((list) => [
+          ...saved,
+          ...list.filter((s) => !saved.some((x) => x.id === s.id)),
+        ]);
+      })
+      .catch(() => notify("Couldn't load your saved songs"));
+  }, [notify]);
+
+  const waiting = songs
+    .filter((s) => s.pending && isSaved(s.id))
+    .map((s) => s.id)
+    .join();
+
+  useEffect(() => {
+    if (!waiting) return;
+    let timer;
+    let stopped = false;
+    const poll = async () => {
+      for (const id of waiting.split(',')) {
+        const res = await fetch(`/api/songs/${id}`).catch(() => null);
+        if (stopped) return;
+        if (!res?.ok) continue;
+        const song = await res.json();
+        if (song.pending) continue;
+        if (song.error) {
+          notify(`Generation failed: ${song.error}`);
+          remove(id);
+        } else {
+          updateLocal(id, fromServer(song));
+          notify('Song ready, tap to play!', id);
+        }
+      }
+      if (!stopped) timer = setTimeout(poll, 4000);
+    };
+    timer = setTimeout(poll, 2000);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+    // remove and updateLocal only use state setters and refs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waiting, notify]);
 
   const current = songs.find((s) => s.id === currentId) ?? null;
 
@@ -63,14 +127,19 @@ const AppProvider = ({ children }) => {
     [],
   );
 
-  const updateSong = (id, changes) =>
+  const updateLocal = (id, changes) =>
     setSongs((list) =>
       list.map((s) => (s.id === id ? { ...s, ...changes } : s)),
     );
 
-  const notify = useCallback((message, songId) => {
-    setToast({ message, songId });
-  }, []);
+  const updateSong = (id, changes) => {
+    updateLocal(id, changes);
+    if (isSaved(id))
+      fetch(`/api/songs/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(changes),
+      }).catch(() => notify("Couldn't save that change"));
+  };
 
   useEffect(() => {
     if (!toast) return;
@@ -88,8 +157,9 @@ const AppProvider = ({ children }) => {
     const el = audio.current;
     if (id !== currentId) {
       if (url.current) URL.revokeObjectURL(url.current);
-      url.current = URL.createObjectURL(makeWav(id));
-      el.src = url.current;
+      const saved = songs.find((s) => s.id === id)?.audioUrl;
+      url.current = saved ? null : URL.createObjectURL(makeWav(id));
+      el.src = saved || url.current;
       setCurrentId(id);
       setTime(0);
     }
@@ -115,6 +185,8 @@ const AppProvider = ({ children }) => {
   };
 
   const remove = (id) => {
+    if (isSaved(id))
+      fetch(`/api/songs/${id}`, { method: 'DELETE' }).catch(() => {});
     if (id === currentId) {
       audio.current.pause();
       setCurrentId(null);
@@ -124,9 +196,27 @@ const AppProvider = ({ children }) => {
     setSongs((list) => list.filter((s) => s.id !== id));
   };
 
-  // There is no music backend, so this fakes two results after a short wait.
-  const generate = (overrides = {}) => {
+  const generateReal = async (input) => {
+    try {
+      const res = await fetch('/api/songs', {
+        method: 'POST',
+        body: JSON.stringify({ ...input, model: model.id }),
+      });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error);
+      setSongs((list) => [fromServer(body), ...list]);
+      return true;
+    } catch (error) {
+      notify(error.message || "Couldn't start the song");
+      return false;
+    }
+  };
+
+  // Resolves to false if nothing started, so the form can keep its text.
+  // With no provider set up it fakes two results after a short wait.
+  const generate = async (overrides = {}) => {
     const input = { ...draft, ...overrides };
+    if (live.current) return generateReal(input);
     const simple = input.mode === 'simple';
     const tags = input.styles || (simple ? input.prompt : '') || 'electronic';
     const title =
@@ -156,9 +246,10 @@ const AppProvider = ({ children }) => {
         setSongs((list) =>
           list.map((s) => (ids.includes(s.id) ? { ...s, pending: false } : s)),
         );
-        notify('Songs ready, tap to play!', ids[0]);
+        notify('Demo songs ready, tap to play!', ids[0]);
       }, 4000),
     );
+    return true;
   };
 
   const value = {
@@ -168,6 +259,8 @@ const AppProvider = ({ children }) => {
     resetDraft: () => setDraft((d) => ({ ...EMPTY_DRAFT, mode: d.mode })),
     model,
     setModel,
+    // With nothing set up, the whole menu is shown for the demo.
+    models: available.length ? available : MODELS,
     current,
     playing,
     time,
@@ -200,6 +293,10 @@ const AppProvider = ({ children }) => {
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onTimeUpdate={(e) => setTime(e.target.currentTime)}
+        onLoadedMetadata={(e) => {
+          const { duration } = e.target;
+          if (Number.isFinite(duration)) updateLocal(currentId, { duration });
+        }}
         onEnded={() => skip(1)}
       />
     </AppContext.Provider>
